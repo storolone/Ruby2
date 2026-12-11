@@ -104,6 +104,20 @@ function PiercingAlbums() {
   const photos = [...album.order.map(n => mediaSrc(uploaded, B, `/piercing/albums/${album.slug}/${n}.webp`)),
     ...uploaded.filter(item => item.section === `piercing-${album.slug}`).flatMap(item => item.paths)];
   const [photo, setPhoto] = useState(0);
+  const [zoom, setZoom] = useState<number | null>(null);
+  const zoomStep = (delta: number) => setZoom(z => z === null ? z : (z + delta + photos.length) % photos.length);
+  useEffect(() => {
+    if (zoom === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoom(null);
+      else if (e.key === "ArrowRight") setZoom(z => z === null ? z : (z + 1) % photos.length);
+      else if (e.key === "ArrowLeft") setZoom(z => z === null ? z : (z - 1 + photos.length) % photos.length);
+    };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; };
+  }, [zoom, photos.length]);
   const track = useRef<HTMLDivElement>(null);
   const step = (delta: number) => {
     const rail = track.current;
@@ -130,7 +144,9 @@ function PiercingAlbums() {
         onKeyDown={e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); step(e.key === "ArrowRight" ? 1 : -1); } }}
         onScroll={e => { const rail = e.currentTarget; setPhoto(Math.min(photos.length - 1, Math.max(0, Math.round(rail.scrollLeft / rail.clientWidth)))); }}>
         {Array.from({length: photos.length}, (_, i) => <div className="piercing-slide" key={i}>
-          <img src={photos[i]} alt={`${album.title} piercing örneği ${i + 1}`} loading="lazy" />
+          <button type="button" className="piercing-zoom" aria-label={`${album.title} piercing örneği ${i + 1}, büyüt`} onClick={() => setZoom(i)}>
+            <img src={photos[i]} alt={`${album.title} piercing örneği ${i + 1}`} loading="lazy" />
+          </button>
         </div>)}
       </div>
         <div className="piercing-previews" role="group" aria-label="Fotoğraf önizlemeleri">
@@ -145,6 +161,15 @@ function PiercingAlbums() {
         </div>
       </div>
     </div>
+    {zoom !== null && <div className="lightbox" role="dialog" aria-modal="true" aria-label={`${album.title} piercing fotoğrafı ${zoom + 1} / ${photos.length}`} onClick={() => setZoom(null)}>
+      <img src={photos[zoom]} alt={`${album.title} piercing örneği ${zoom + 1}`} onClick={e => e.stopPropagation()} />
+      <button type="button" className="lightbox-close" aria-label="Kapat" autoFocus onClick={() => setZoom(null)}>×</button>
+      {photos.length > 1 && <>
+        <button type="button" className="lightbox-prev" aria-label="Önceki fotoğraf" onClick={e => { e.stopPropagation(); zoomStep(-1); }}>←</button>
+        <button type="button" className="lightbox-next" aria-label="Sonraki fotoğraf" onClick={e => { e.stopPropagation(); zoomStep(1); }}>→</button>
+      </>}
+      <span className="lightbox-count">{zoom + 1} / {photos.length}</span>
+    </div>}
   </>;
 }
 
@@ -313,7 +338,7 @@ export default function Home() {
       <section className="hero" id="top">
         <div className="hero-left">
           <div className="hero-copy">
-            <h1>Ruby <em>Tattoo</em></h1>
+            <h1>Ruby <em>Tattoo</em> <span className="h1-piercing">Piercing</span></h1>
             <p className="hero-lead">Balıkesir’in ilk profesyonel dövme stüdyosu</p>
             <div className="hero-actions">
               <a className="primary-action" href="#booking">Randevu Al <span>→</span></a>

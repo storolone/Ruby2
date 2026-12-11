@@ -10,7 +10,7 @@ const description = "Balıkesir’in ilk profesyonel dövme stüdyosu. 2008’de
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   alternates: { canonical: "/" },
-  title: "Ruby Tattoo Studio | Balıkesir",
+  title: "Ruby Tattoo & Piercing | Balıkesir",
   description,
   icons: { icon: `${basePath}/ruby-logo.png` },
   openGraph: { title: "Ruby Tattoo Studio", description, type: "website", url: siteUrl, siteName: "Ruby Tattoo Studio", locale: "tr_TR", images: [{ url: ogImage, width: 1200, height: 630, alt: "Ruby Tattoo Studio" }] },
