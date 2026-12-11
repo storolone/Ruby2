@@ -5,6 +5,7 @@ import { useEffect, useState, useRef, type FormEvent } from "react";
 import { cafePhotos, studioPhotos, piercings, scalpGroups, type VenuePhoto } from "./cms/catalog";
 import { mediaSrc } from "./cms/client";
 import { useMedia } from "./cms/provider";
+import { faqGroups } from "./faqs";
 
 const B = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -242,12 +243,6 @@ function VenueGallery({ images, label }: { images: VenuePhoto[]; label: string }
   </div>;
 }
 
-const faqs = [
-  ["Randevu süreci nasıl işliyor?", "Formu doldurduktan sonra ekibimiz 24 saat içinde size ulaşır. Tasarım fikri, ölçü, bölge ve uygun sanatçı birlikte netleştirilir."],
-  ["Fiyatlandırma nasıl yapılıyor?", "Her çalışma; boyut, detay, yerleşim ve seans süresine göre ayrı fiyatlandırılır. Net teklif ücretsiz ön görüşmeden sonra paylaşılır."],
-  ["Kişiye özel tasarım yapıyor musunuz?", "Evet. Her tasarım yalnızca size özel hazırlanır; referanslarınız sanatçının özgün diliyle yeniden yorumlanır."],
-  ["İlk dövmem için ne önerirsiniz?", "Kararınızı aceleye getirmeyin. Ekibimiz yerleşim, ölçü, stil ve bakım süreci konusunda sizi yönlendirir."],
-];
 
 export default function Home() {
   const uploaded = useMedia();
@@ -263,6 +258,7 @@ export default function Home() {
   }, []);
 
   const [bookingStatus, setBookingStatus] = useState("");
+  const [faqGroup, setFaqGroup] = useState(0);
   const [activeFaq, setActiveFaq] = useState(0);
 
   const handleBookingSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -377,6 +373,18 @@ export default function Home() {
           </p>
           <p>Hem dövme hem piercing alanında uzman ve donanımlı kadrosu, stüdyonun kalanından ayrılmış dövme çalışma alanları, piercing odaları ile hemen karşısında bulunan ve misafirlerimizi ağırladığımız kafemiz Ruby Coffeeshop’ıyla her yönden tam donanımlı bir dövme stüdyosudur. Bunun yanında Türkiye çapında en kapsamlı piercing modeli çeşitliliği olan nadir stüdyolardan olduğunu rahatlıkla söyleyebiliriz.
           </p>
+          <h3 className="about-services-title">Hizmetlerimiz</h3>
+          <ul className="about-services">
+            <li>Dövme</li>
+            <li>Dövme tasarımı</li>
+            <li>Piercing uygulamaları</li>
+            <li>Dövme silme (lazer)</li>
+            <li>Saç simülasyonu</li>
+            <li>Piercing çeşitleri (cerrahi çelik, titanyum, bioplast, gümüş, altın, pırlanta)</li>
+            <li>Dövme bakım ürünleri</li>
+            <li>Çelik ve gümüş küpe</li>
+            <li>Çelik ve deri aksesuar</li>
+          </ul>
         </div>
         <figure className="about-photo"><img src={mediaSrc(uploaded, B, "/studio/about-sign.webp")} alt="Ruby Tattoo neon tabelası" loading="lazy" /></figure>
       </section>
@@ -466,17 +474,27 @@ export default function Home() {
           <p className="section-label">07 — MERAK EDİLENLER</p>
           <h2>Sormadan önce.</h2>
         </div>
-        <div className="faq-list">
-          {faqs.map(([question, answer], index) => (
-            <div className={activeFaq === index ? "faq-item active" : "faq-item"} key={question}>
-              <button onClick={() => setActiveFaq(activeFaq === index ? -1 : index)} aria-expanded={activeFaq === index}>
-                <span>0{index + 1}</span>
-                {question}
-                <b>{activeFaq === index ? "−" : "+"}</b>
+        <div className="faq-body">
+          <div className="faq-tabs" role="tablist" aria-label="Soru kategorileri">
+            {faqGroups.map((group, i) => (
+              <button type="button" role="tab" key={group.id} aria-selected={faqGroup === i} className={faqGroup === i ? "active" : undefined}
+                onClick={() => { setFaqGroup(i); setActiveFaq(0); }}>
+                {group.title} <span>{group.items.length}</span>
               </button>
-              <div><p>{answer}</p></div>
-            </div>
-          ))}
+            ))}
+          </div>
+          <div className="faq-list" role="tabpanel" aria-label={`${faqGroups[faqGroup].title} soruları`}>
+            {faqGroups[faqGroup].items.map(([question, answer, list], index) => (
+              <div className={activeFaq === index ? "faq-item active" : "faq-item"} key={question}>
+                <button onClick={() => setActiveFaq(activeFaq === index ? -1 : index)} aria-expanded={activeFaq === index}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  {question}
+                  <b>{activeFaq === index ? "−" : "+"}</b>
+                </button>
+                <div><div className="faq-answer"><p>{answer}</p>{list && <ul className="faq-examples">{list.map(item => <li key={item}>{item}</li>)}</ul>}</div></div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
